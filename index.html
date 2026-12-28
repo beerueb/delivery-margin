@@ -40,6 +40,7 @@
   .note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:16px}
   .reverse{background:var(--accent-bg);border-radius:12px;padding:14px;margin-top:14px;font-size:14px;line-height:1.55}
   .reverse b{font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums}
+  #tools{margin-top:22px;font-size:14px;line-height:1.6;color:var(--sub)}#tools b{color:var(--ink)}#tools ul{margin:6px 0;padding-left:20px}#tools li{margin:4px 0}#tools a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@
   <h1>배달 한 건, 실제로 얼마 남을까요?</h1>
   <p class="lead">판매가에서 재료비만 빼면 남는 것처럼 보여요. 중개수수료·결제수수료·사장님 부담 배달비·쿠폰·할인 부담·광고비까지 빼고 건당 순이익을 계산합니다. 숫자는 전부 바꿔 넣을 수 있어요.</p>
   <div class="grid">
-    <div class="card">
+    <div class="card" data-ev-change="use">
       <h2>채널 고르기 (예시 요율)</h2>
       <div class="presets" id="presets"></div>
       <p class="hint">채널을 고르면 중개수수료율·결제수수료율·배달비만 예시값으로 바뀌어요. 이 값을 직접 고치면 채널 선택은 풀립니다.</p>
@@ -74,6 +75,13 @@
     </div>
   </div>
   <p class="note">요율은 2026년 12월 공시 구조를 참고한 예시값이에요. 배민·쿠팡이츠 중개수수료는 매출 구간별 2.0~7.8%, 사장님 부담 배달비는 구간·지역별 1,900~3,400원(부가세 별도), 요기요라이트는 9.7%에서 성과에 따라 최저 4.7%까지 내려갑니다. 결제수수료율과 포장 주문 요율도 예시이며 가게 매출 구간·결제 수단·계약 조건에 따라 달라요. 실제 요율은 계약서·정산서 값으로 바꿔 넣으세요. 수수료는 판매가에서 쿠폰·할인 부담을 뺀 금액에 매기는 것으로 계산합니다. 월 광고비는 주문 수와 상관없이 나가는 돈으로 보고 손익분기에서 월 고정비와 합쳐 계산하며, 입력한 금액 그대로 씁니다. 수수료와 배달비에는 부가세 10%를 붙여 계산했고(매입세액 공제 전 현금 기준), 세무 신고용 장부가 아니라 장사가 남는지 보는 참고용 도구입니다.</p>
+  <nav id="tools" aria-label="다른 무료 도구">
+    <b>함께 쓰는 무료 도구</b>
+    <ul>
+      <li><a href="https://beerueb.github.io/order-merge/" target="_blank" rel="noopener" data-ev="go-order-merge">주문합치기</a>: 스마트스토어·쿠팡 주문을 송장 등록용 엑셀 하나로 합치기</li>
+      <li><a href="https://beerueb.github.io/invoice-split/" target="_blank" rel="noopener" data-ev="go-invoice-split">송장나누기</a>: 택배 송장번호를 쇼핑몰별 발송처리 엑셀로 나누기</li>
+    </ul>
+  </nav>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -98,7 +106,7 @@ function read(id){
 const outOfRange=id=>(parseFloat($(id).value)||0)!==read(id);
 const ceil=n=>Math.ceil(n-1e-9); // 부동소수 오차로 1 올라가는 것 방지
 PRESETS.forEach((p,i)=>{
-  const b=document.createElement('button');b.type='button';b.textContent=p[0];
+  const b=document.createElement('button');b.type='button';b.dataset.ev='preset';b.textContent=p[0];
   b.onclick=()=>{selectPreset(b);
     $('broker').value=p[1];$('pay').value=p[2];$('delivery').value=p[3];calc();};
   box.appendChild(b);
@@ -177,6 +185,37 @@ document.querySelectorAll('input').forEach(i=>{
   i.addEventListener('change',()=>{if(outOfRange(i.id)){i.value=read(i.id);calc();}});
 });
 calc();
+</script>
+<!-- 방문·클릭 측정 (세 도구 공통). GC_CODE가 비어 있으면 아무것도 보내지 않습니다.
+     직접 고치지 말고 business 폴더의 측정설정.py로 켜고 끄세요. 보안 설정(CSP)도 함께 바뀌어야 합니다. -->
+<script>
+(() => {
+  const GC_CODE = '';
+  const TOOL = 'delivery-margin';
+  if (!GC_CODE || location.hostname !== 'beerueb.github.io') return; // 내 컴퓨터에서 열면 세지 않음
+  // 보내는 것: 도구 이름, 미리 정한 버튼 이름, 들어온 사이트 주소(도메인만). 파일 내용이나 입력값은 보내지 않는다
+  const send = (path, isEvent) => {
+    try {
+      const q = new URLSearchParams({p: path, rnd: Math.random().toString(36).slice(2)});
+      if (isEvent) q.set('e', 'true');
+      else if (document.referrer) q.set('r', new URL(document.referrer).origin);
+      const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = `https://${GC_CODE}.goatcounter.com/count?${q}`;
+    } catch (e) { /* 측정이 실패해도 도구는 그대로 작동 */ }
+  };
+  send('/' + TOOL + '/');
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-ev]');
+    if (t && !t.disabled) send(TOOL + '-' + t.dataset.ev, true);
+  }, true);
+  document.addEventListener('change', e => {
+    const t = e.target.closest('[data-ev-change]');
+    if (t && !t.dataset.sent) { t.dataset.sent = '1'; send(TOOL + '-' + t.dataset.evChange, true); }
+  }, true);
+  const note = document.createElement('p');
+  note.id = 'meterNote'; note.style.cssText = 'font-size:12px;margin-top:10px;color:var(--sub)';
+  note.textContent = '더 나은 도구를 만들기 위해 방문 수와 버튼 누른 횟수를 GoatCounter로 셉니다. 올린 파일의 내용이나 입력한 값은 보내지 않습니다.';
+  document.getElementById('tools').after(note);
+})();
 </script>
 </body>
 </html>
