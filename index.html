@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>배달 실마진 계산기 — 미리보기</title>
+<title>배달 실마진 계산기</title>
 <style>
   :root{--ink:#1c2430;--sub:#68707d;--line:#e6e9ee;--accent:#2563eb;--accent-bg:#eff4ff;--good:#0a7d4f;--bad:#c0392b;--warn:#b7791f}
   *{box-sizing:border-box} body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:#f7f8fa}
   .wrap{max-width:880px;margin:0 auto;padding:28px 18px 48px}
-  .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px}
   h1{font-size:26px;margin:12px 0 6px;letter-spacing:-.02em}
   .lead{color:var(--sub);font-size:14.5px;line-height:1.55;margin:0 0 20px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -19,7 +18,7 @@
   .presets button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
   .presets button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
   label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
-  label:last-child{border-bottom:0}
+  label:last-of-type{border-bottom:0}
   label span{color:var(--ink)} label small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
   input{width:118px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;font-variant-numeric:tabular-nums}
   input:focus{outline:2px solid var(--accent-bg);border-color:var(--accent)}
@@ -35,6 +34,9 @@
   .bar i{display:block;height:100%}
   .legend{font-size:11.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:10px}
   .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  .hint{font-size:12px;color:var(--sub);line-height:1.5;margin:-8px 0 10px}
+  .warn{font-size:12.5px;color:var(--bad);margin:10px 0 0}
+  input.bad{border-color:var(--bad)}
   .note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:16px}
   .reverse{background:var(--accent-bg);border-radius:12px;padding:14px;margin-top:14px;font-size:14px;line-height:1.55}
   .reverse b{font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums}
@@ -42,27 +44,28 @@
 </head>
 <body>
 <div class="wrap">
-  <span class="tag">미리보기 · 아직 배포 안 함</span>
   <h1>배달 한 건, 실제로 얼마 남을까요?</h1>
-  <p class="lead">판매가에서 재료비만 빼면 남는 것처럼 보여요. 중개수수료·결제수수료·사장님 부담 배달비·쿠폰·광고비까지 빼고 건당 순이익을 계산합니다. 숫자는 전부 바꿔 넣을 수 있어요.</p>
+  <p class="lead">판매가에서 재료비만 빼면 남는 것처럼 보여요. 중개수수료·결제수수료·사장님 부담 배달비·쿠폰·할인 부담·광고비까지 빼고 건당 순이익을 계산합니다. 숫자는 전부 바꿔 넣을 수 있어요.</p>
   <div class="grid">
     <div class="card">
       <h2>채널 고르기 (예시 요율)</h2>
       <div class="presets" id="presets"></div>
-      <label><span>메뉴 판매가</span><span><input id="price" type="number" value="20000"><span class="unit">원</span></span></label>
-      <label><span>재료비</span><span><input id="food" type="number" value="8000"><span class="unit">원</span></span></label>
-      <label><span>포장·용기비</span><span><input id="pack" type="number" value="1000"><span class="unit">원</span></span></label>
-      <label><span>중개수수료율</span><span><input id="broker" type="number" step="0.1" value="7.8"><span class="unit">%</span></span></label>
-      <label><span>결제수수료율</span><span><input id="pay" type="number" step="0.1" value="3.0"><span class="unit">%</span></span></label>
-      <label><span>사장님 부담 배달비<small>건당</small></span><span><input id="delivery" type="number" value="2900"><span class="unit">원</span></span></label>
-      <label><span>쿠폰·할인 부담<small>건당 평균</small></span><span><input id="coupon" type="number" value="1500"><span class="unit">원</span></span></label>
-      <label><span>월 광고비</span><span><input id="adMonth" type="number" value="450000"><span class="unit">원</span></span></label>
-      <label><span>월 주문 건수</span><span><input id="orders" type="number" value="600"><span class="unit">건</span></span></label>
-      <label><span>월 고정비<small>임대료·인건비 등</small></span><span><input id="fixed" type="number" value="4000000"><span class="unit">원</span></span></label>
-      <label><span>목표 마진율<small>가격 역산용</small></span><span><input id="target" type="number" step="1" value="20"><span class="unit">%</span></span></label>
+      <p class="hint">채널을 고르면 중개수수료율·결제수수료율·배달비만 예시값으로 바뀌어요. 이 값을 직접 고치면 채널 선택은 풀립니다.</p>
+      <label><span>메뉴 판매가</span><span><input id="price" type="number" min="0" value="20000"><span class="unit">원</span></span></label>
+      <label><span>재료비</span><span><input id="food" type="number" min="0" value="8000"><span class="unit">원</span></span></label>
+      <label><span>포장·용기비</span><span><input id="pack" type="number" min="0" value="1000"><span class="unit">원</span></span></label>
+      <label><span>중개수수료율<small>부가세 별도</small></span><span><input id="broker" type="number" min="0" max="100" step="0.1" value="7.8"><span class="unit">%</span></span></label>
+      <label><span>결제수수료율<small>부가세 별도</small></span><span><input id="pay" type="number" min="0" max="100" step="0.1" value="3.0"><span class="unit">%</span></span></label>
+      <label><span>사장님 부담 배달비<small>건당, 부가세 별도</small></span><span><input id="delivery" type="number" min="0" value="2900"><span class="unit">원</span></span></label>
+      <label><span>쿠폰·할인 부담<small>건당 평균</small></span><span><input id="coupon" type="number" min="0" value="1500"><span class="unit">원</span></span></label>
+      <label><span>월 광고비</span><span><input id="adMonth" type="number" min="0" value="450000"><span class="unit">원</span></span></label>
+      <label><span>월 주문 건수</span><span><input id="orders" type="number" min="0" value="600"><span class="unit">건</span></span></label>
+      <label><span>월 고정비<small>임대료·인건비 등</small></span><span><input id="fixed" type="number" min="0" value="4000000"><span class="unit">원</span></span></label>
+      <label><span>목표 마진율<small>가격 역산용</small></span><span><input id="target" type="number" min="0" max="100" step="1" value="20"><span class="unit">%</span></span></label>
+      <p class="warn" id="warn" role="status" hidden></p>
     </div>
     <div class="card">
-      <h2>건당 순이익</h2>
+      <h2 id="profitTitle">건당 순이익</h2>
       <div><span class="big" id="profit">–</span><span class="verdict" id="verdict"></span></div>
       <div class="bar" id="bar"></div>
       <div class="legend" id="legend"></div>
@@ -70,11 +73,11 @@
       <div class="reverse" id="reverse"></div>
     </div>
   </div>
-  <p class="note">요율은 2026년 12월 공시 구조를 참고한 예시값이에요. 배민·쿠팡이츠 중개수수료는 매출 구간별 2.0~7.8%, 사장님 부담 배달비는 구간·지역별 1,900~3,400원(부가세 별도), 요기요라이트는 9.7%에서 성과에 따라 최저 4.7%까지 내려갑니다. 실제 요율은 계약서·정산서 값으로 바꿔 넣으세요. 수수료와 배달비에는 부가세 10%를 붙여 계산했고(매입세액 공제 전 현금 기준), 세무 신고용 장부가 아니라 장사가 남는지 보는 참고용 도구입니다.</p>
+  <p class="note">요율은 2026년 12월 공시 구조를 참고한 예시값이에요. 배민·쿠팡이츠 중개수수료는 매출 구간별 2.0~7.8%, 사장님 부담 배달비는 구간·지역별 1,900~3,400원(부가세 별도), 요기요라이트는 9.7%에서 성과에 따라 최저 4.7%까지 내려갑니다. 결제수수료율과 포장 주문 요율도 예시이며 가게 매출 구간·결제 수단·계약 조건에 따라 달라요. 실제 요율은 계약서·정산서 값으로 바꿔 넣으세요. 수수료는 판매가에서 쿠폰·할인 부담을 뺀 금액에 매기는 것으로 계산합니다. 월 광고비는 주문 수와 상관없이 나가는 돈으로 보고 손익분기에서 월 고정비와 합쳐 계산하며, 입력한 금액 그대로 씁니다. 수수료와 배달비에는 부가세 10%를 붙여 계산했고(매입세액 공제 전 현금 기준), 세무 신고용 장부가 아니라 장사가 남는지 보는 참고용 도구입니다.</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const won=n=>(Math.round(n)||0).toLocaleString('ko-KR')+'원';
 const PRESETS=[
  ['배민배달 · 상위 구간',7.8,3.0,2900],
  ['배민배달 · 하위 구간',2.0,1.4,2400],
@@ -83,48 +86,96 @@ const PRESETS=[
  ['포장 주문',6.8,3.0,0],
 ];
 const box=$('presets');
+function selectPreset(btn){ // null이면 선택 해제
+  [...box.children].forEach(x=>{const on=x===btn;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
+}
+const PCT=['broker','pay','target'];
+// 음수는 0, 비율은 100%까지만 계산에 쓴다
+function read(id){
+  const raw=parseFloat($(id).value)||0;
+  return Math.min(Math.max(raw,0),PCT.includes(id)?100:Infinity);
+}
+const outOfRange=id=>(parseFloat($(id).value)||0)!==read(id);
+const ceil=n=>Math.ceil(n-1e-9); // 부동소수 오차로 1 올라가는 것 방지
 PRESETS.forEach((p,i)=>{
-  const b=document.createElement('button');b.textContent=p[0];if(i===0)b.className='on';
-  b.onclick=()=>{[...box.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const b=document.createElement('button');b.type='button';b.textContent=p[0];
+  b.onclick=()=>{selectPreset(b);
     $('broker').value=p[1];$('pay').value=p[2];$('delivery').value=p[3];calc();};
   box.appendChild(b);
+  if(i===0)selectPreset(b);
 });
 function calc(){
-  const v=id=>parseFloat($(id).value)||0;
+  const v=read;
+  const inputs=[...document.querySelectorAll('input')];
+  const bad=inputs.filter(i=>outOfRange(i.id));
+  inputs.forEach(i=>i.classList.toggle('bad',bad.includes(i)));
+  $('warn').hidden=!bad.length;
+  $('warn').textContent=bad.length?'음수는 0으로, 100%를 넘는 비율은 100%로 계산했어요.':'';
+
   const price=v('price'),cost=v('food')+v('pack'),coupon=v('coupon');
-  const r=(v('broker')+v('pay'))/100, delivery=v('delivery');
-  const ad=v('orders')>0?v('adMonth')/v('orders'):0;
-  const feeBase=Math.max(price-coupon,0);
-  const fee=feeBase*r*1.1, del=delivery*1.1;
-  const profit=price-coupon-fee-del-ad-cost;
+  const r=(v('broker')+v('pay'))/100, orders=v('orders'), adMonth=v('adMonth'), fixed=v('fixed');
+  const fee=Math.max(price-coupon,0)*r*1.1, del=v('delivery')*1.1;
+  const contrib=price-coupon-fee-del-cost;      // 주문 1건이 남기는 돈 (광고비 빼기 전)
+  const hasOrders=orders>0, adUnknown=!hasOrders&&adMonth>0;
+  const ad=hasOrders?adMonth/orders:0;          // 건당 광고비, 주문 0건이면 나눌 수 없음
+  const profit=contrib-ad;
   const margin=price>0?profit/price*100:0;
-  $('profit').innerHTML=won(profit)+' <small>· 마진율 '+margin.toFixed(1)+'%</small>';
+  $('profitTitle').textContent=adUnknown?'건당 순이익 (광고비 빼기 전)':'건당 순이익';
+  $('profit').innerHTML=won(profit)+(price>0?' <small>· 마진율 '+margin.toFixed(1)+'%</small>':'');
   const vd=$('verdict');
-  if(profit<0){vd.textContent='팔수록 손해예요';vd.style.cssText='background:#fdecea;color:var(--bad)'}
-  else if(margin<10){vd.textContent='빠듯한 구조예요';vd.style.cssText='background:#fdf3e0;color:var(--warn)'}
-  else{vd.textContent='남는 구조예요';vd.style.cssText='background:#e6f4ec;color:var(--good)'}
-  const parts=[['재료·포장',cost,'#94a3b8'],['수수료(부가세 포함)',fee,'#2563eb'],['배달비(부가세 포함)',del,'#7c3aed'],['쿠폰·광고',coupon+ad,'#f59e0b'],['순이익',Math.max(profit,0),'#0a7d4f']];
+  const show=(text,css)=>{vd.textContent=text;vd.style.cssText=css};
+  const RED='background:#fdecea;color:var(--bad)',YEL='background:#fdf3e0;color:var(--warn)',GRN='background:#e6f4ec;color:var(--good)';
+  if(price<=0)show('판매가를 넣어 주세요',YEL);
+  else if(contrib<0)show('팔수록 손해예요',RED);
+  else if(profit<0)show('광고비까지 빼면 손해예요',RED);
+  else if(margin<10)show('빠듯한 구조예요',YEL);
+  else show('남는 구조예요',GRN);
+
+  const parts=[['재료·포장비',cost,'#94a3b8'],['수수료 (부가세 포함)',fee,'#2563eb'],['배달비 (부가세 포함)',del,'#7c3aed'],['쿠폰·할인 부담',coupon,'#f59e0b'],['광고비',ad,'#ea580c'],['순이익',Math.max(profit,0),'#0a7d4f']];
   $('bar').innerHTML=parts.map(p=>'<i style="width:'+(price>0?p[1]/price*100:0)+'%;background:'+p[2]+'"></i>').join('');
   $('legend').innerHTML=parts.map(p=>'<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>').join('');
-  const month=profit*v('orders'), bep=profit>0?Math.ceil(v('fixed')/profit):null;
+
+  const month=contrib*orders-adMonth;           // 주문 0건이어도 광고비는 나간다
+  const monthlyFixed=fixed+adMonth;
+  let bepText;
+  if(contrib<=0)bepText='팔아도 남는 돈이 없어 도달 불가';
+  else if(monthlyFixed===0)bepText='고정비·광고비 0원, 1건부터 흑자';
+  else{
+    const bep=ceil(monthlyFixed/contrib);
+    bepText=bep.toLocaleString('ko-KR')+'건 (월 26일 영업 시 하루 약 '+Math.ceil(bep/26).toLocaleString('ko-KR')+'건)';
+  }
+  const minus=n=>won(-n);
   $('rows').innerHTML=
-    '<div><span>수수료 차감 (부가세 포함)</span><b>-'+won(fee)+'</b></div>'+
-    '<div><span>배달비 차감 (부가세 포함)</span><b>-'+won(del)+'</b></div>'+
-    '<div><span>쿠폰·광고 건당</span><b>-'+won(coupon+ad)+'</b></div>'+
-    '<div><span>재료·포장비</span><b>-'+won(cost)+'</b></div>'+
-    '<div class="total"><span>월 순이익 (고정비 빼기 전)</span><b>'+won(month)+'</b></div>'+
-    '<div><span>월 고정비까지 빼면</span><b>'+won(month-v('fixed'))+'</b></div>'+
-    '<div><span>손익분기 월 주문</span><b>'+(bep===null?'건당 적자라 도달 불가':bep.toLocaleString('ko-KR')+'건 (하루 약 '+Math.ceil(bep/26)+'건)')+'</b></div>';
-  const t=v('target')/100, denom=1-1.1*r-t;
-  if(denom>0){
+    '<div><span>재료·포장비</span><b>'+minus(cost)+'</b></div>'+
+    '<div><span>수수료 (부가세 포함)</span><b>'+minus(fee)+'</b></div>'+
+    '<div><span>배달비 (부가세 포함)</span><b>'+minus(del)+'</b></div>'+
+    '<div><span>쿠폰·할인 부담</span><b>'+minus(coupon)+'</b></div>'+
+    '<div><span>건당 광고비</span><b>'+(adUnknown?'주문 0건이라 계산 불가':minus(ad))+'</b></div>'+
+    '<div class="total"><span>월 순이익 (광고비 뺀 뒤, 고정비 빼기 전)</span><b>'+won(month)+'</b></div>'+
+    '<div><span>월 순이익 (고정비까지 뺀 뒤)</span><b>'+won(month-fixed)+'</b></div>'+
+    '<div><span>손익분기 월 주문 (고정비+광고비)</span><b>'+bepText+'</b></div>';
+
+  const target=v('target'), denom=1-1.1*r-target/100;
+  const adNote=adUnknown?' 월 주문이 0건이라 광고비는 빼고 계산했어요.':'';
+  if(denom>1e-9){
     const need=(coupon*(1-1.1*r)+del+ad+cost)/denom;
-    const rounded=Math.ceil(need/100)*100;
-    $('reverse').innerHTML='마진율 '+v('target')+'%를 남기려면 이 메뉴는 <b>'+won(rounded)+'</b> 이상 받아야 해요. 지금 가격과의 차이는 '+won(rounded-price)+'입니다.';
+    const rounded=ceil(need/100)*100, gap=rounded-price;
+    let text='마진율 '+target+'%를 남기려면 이 메뉴는 <b>'+won(rounded)+'</b> 이상 받아야 해요. ';
+    if(price<=0)text+='판매가를 넣으면 지금 가격과 비교해 드려요.';
+    else if(price>=need-1e-6)text+=gap<0?'지금 가격이 '+won(-gap)+' 더 높아서 이미 목표를 넘겼어요.':'지금 가격으로 이미 목표에 닿아요.';
+    else text+='지금 가격에서 '+won(gap)+' 올려야 해요.';
+    $('reverse').innerHTML=text+adNote;
   }else{
-    $('reverse').innerHTML='지금 수수료 구조에서는 가격을 올려도 목표 마진율 '+v('target')+'%에 닿기 어려워요. 수수료 구간이나 쿠폰 부담부터 줄여야 해요.';
+    $('reverse').innerHTML='지금 수수료율에서는 가격을 올려도 목표 마진율 '+target+'%에 닿을 수 없어요. 수수료율이나 목표 마진율을 낮춰야 해요.';
   }
 }
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+document.querySelectorAll('input').forEach(i=>{
+  i.addEventListener('input',()=>{
+    if(['broker','pay','delivery'].includes(i.id))selectPreset(null);
+    calc();
+  });
+  i.addEventListener('change',()=>{if(outOfRange(i.id)){i.value=read(i.id);calc();}});
+});
 calc();
 </script>
 </body>
